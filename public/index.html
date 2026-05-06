@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<input type="file" id="file">
+<button onclick="upload()">Yükle</button>
+
+<p id="status"></p>
+
+<script>
+let jobId;
+
+async function upload() {
+    const file = document.getElementById("file").files[0];
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res = await fetch("/upload", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+    jobId = data.job_id;
+
+    checkStatus();
+}
+
+async function checkStatus() {
+    const res = await fetch(`/status/${jobId}`);
+    const data = await res.json();
+
+    document.getElementById("status").innerText =
+        data.status + " % " + data.progress;
+
+    if (data.status !== "done") {
+        setTimeout(checkStatus, 2000);
+    } else {
+        window.location = `/download/${jobId}`;
+    }
+}
+</script>
+
+</body>
+</html>
